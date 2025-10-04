@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5" style="max-width: 900px;">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title mb-0">{{ title }}</h2>
+                </div>
+                <div class="card-body p-5">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+
+                        <!-- Name Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.name.id }}" class="form-label fw-bold text-dark">{{ form.name.label.text
+                                }}</label>
+                            {{ form.name(class="form-control form-control-lg", placeholder="Enter user name") }}
+                            {% for error in form.name.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Email Field -->
+                        {% if title == 'Create User' %}
+                        <div class="mb-4">
+                            <label for="{{ form.email.id }}" class="form-label fw-bold text-dark">{{
+                                form.email.label.text }}</label>
+                            {{ form.email(class="form-control form-control-lg", placeholder="Enter email address") }}
+                            {% for error in form.email.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Role Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.role.id }}" class="form-label fw-bold text-dark">{{ form.role.label.text
+                                }}</label>
+                            {{ form.role(class="form-control form-control-lg") }}
+                            {% for error in form.role.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Employee ID Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.employee_id.id }}" class="form-label fw-bold text-dark">{{
+                                form.employee_id.label.text }}</label>
+                            {{ form.employee_id(class="form-control form-control-lg", placeholder="Enter employee ID")
+                            }}
+                            {% for error in form.employee_id.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.description.id }}" class="form-label fw-bold text-dark">{{
+                                form.description.label.text }}</label>
+                            {{ form.description(class="form-control form-control-lg", rows=3, placeholder="Enter user
+                            Rules") }}
+                            {% for error in form.description.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Is Manager Approver Checkbox -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.is_manager_approver(class="form-check-input", id="is_manager_approver") }}
+                                <label for="is_manager_approver" class="form-check-label fw-bold text-dark">
+                                    {{ form.is_manager_approver.label.text }}
+                                </label>
+                                {% for error in form.is_manager_approver.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Minimal Approval Percentage Field -->
+                        <div class="mb-4">
+                            <label for="{{ form.minimal_approval_percentage.id }}"
+                                class="form-label fw-bold text-dark">{{ form.minimal_approval_percentage.label.text
+                                }}</label>
+                            {{ form.minimal_approval_percentage(class="form-control form-control-lg", placeholder="Enter
+                            minimal approval percentage (e.g., 50)") }}
+                            {% for error in form.minimal_approval_percentage.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Users Reordering Section -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-dark mb-3 d-block">
+                                Users (Drag and Drop to Reorder Sequence)
+                            </label>
+                            <div class="card border-light shadow-sm">
+                                <ul id="users-list" class="list-group list-group-flush m-0">
+                                    {% for user in users %}
+                                    <li class="list-group-item px-3 py-3 d-flex justify-content-between align-items-center draggable-item"
+                                        draggable="true" data-user-id="{{ user.id }}">
+                                        <div class="d-flex align-items-center flex-grow-1">
+                                            <i class="fas fa-grip-vertical text-muted me-3"
+                                                style="cursor: grab; font-size: 1.2rem;"></i>
+                                            <div class="flex-grow-1">
+                                                <strong class="text-dark">{{ user.name }}</strong>
+                                                <small class="text-muted d-block">{{ user.email }}</small>
+                                            </div>
+                                            <!-- Individual Toggle for Each User -->
+                                            <div class="form-check ms-3">
+                                                <input type="checkbox" class="form-check-input user-toggle"
+                                                    id="active_{{ user.id }}" name="active_users" value="{{ user.id }}"
+                                                    {% if user.sequence_dict and user.id in user.sequence_dict.values()
+                                                    %}checked{% endif %}>
+                                                <label class="form-check-label small text-muted ms-1"
+                                                    for="active_{{ user.id }}">
+                                                    Required
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div id="ordered-users-container" style="display: none;">
+                                <!-- Hidden inputs for ordered users will be populated here -->
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                Drag items to reorder, or use up/down arrows for fine adjustments.
+                                Toggle users active/inactive individually.
+                            </small>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                <i class="fas fa-save me-2"></i>
+                                {{ 'Create User' if title == 'Create User' else 'Update User' }}
+                            </button>
+                            <a href="{{ url_for('main.admin_user_list') }}" class="btn btn-secondary btn-lg px-4">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const list = document.getElementById('users-list');
+        const orderedContainer = document.getElementById('ordered-users-container');
+        let draggedElement = null;
+        let draggedIndex = -1;
+
+        // Function to update hidden inputs with current order
+        function updateOrderedUsers() {
+            orderedContainer.innerHTML = '';
+            const items = Array.from(list.children);
+            items.forEach((item) => {
+                const userId = item.dataset.userId;
+                const hiddenInput = document.createElement('input');
+                hiddenInput.type = 'hidden';
+                hiddenInput.name = 'ordered_users';
+                hiddenInput.value = userId;
+                orderedContainer.appendChild(hiddenInput);
+            });
+        }
+
+        // Initial update
+        updateOrderedUsers();
+
+        // --- DRAG & DROP FUNCTIONALITY ONLY ---
+
+        list.addEventListener('dragstart', function (e) {
+            if (e.target.classList.contains('draggable-item')) {
+                draggedElement = e.target;
+                draggedIndex = Array.from(list.children).indexOf(draggedElement);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/html', e.target.outerHTML);
+                draggedElement.style.opacity = '0.5';
+                const grip = draggedElement.querySelector('.fa-grip-vertical');
+                if (grip) grip.style.cursor = 'grabbing';
+            }
+        });
+
+        list.addEventListener('dragend', function (e) {
+            if (draggedElement) {
+                draggedElement.style.opacity = '1';
+                const grip = draggedElement.querySelector('.fa-grip-vertical');
+                if (grip) grip.style.cursor = 'grab';
+                draggedElement = null;
+                draggedIndex = -1;
+            }
+        });
+
+        list.addEventListener('dragover', function (e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const target = e.target.closest('.draggable-item');
+            if (target && target !== draggedElement) {
+                target.classList.add('drag-over');
+            }
+        });
+
+        list.addEventListener('dragleave', function (e) {
+            const target = e.target.closest('.draggable-item');
+            if (target) {
+                target.classList.remove('drag-over');
+            }
+        });
+
+        list.addEventListener('drop', function (e) {
+            e.preventDefault();
+            const target = e.target.closest('.draggable-item');
+            if (draggedElement && target && target !== draggedElement) {
+                const allItems = Array.from(list.children);
+                const targetIndex = allItems.indexOf(target);
+                if (targetIndex > draggedIndex) {
+                    // Insert after target
+                    target.parentNode.insertBefore(draggedElement, target.nextSibling);
+                } else {
+                    // Insert before target
+                    target.parentNode.insertBefore(draggedElement, target);
+                }
+                updateOrderedUsers();
+            }
+            // Remove drag-over highlight
+            Array.from(list.children).forEach(item => item.classList.remove('drag-over'));
+        });
+
+        // Prevent drag when interacting with checkboxes/buttons inside
+        list.addEventListener('dragstart', function (e) {
+            if (e.target.classList.contains('user-toggle') || e.target.closest('.btn-group')) {
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+
+
+<style>
+    .draggable-item {
+        transition: all 0.2s ease-in-out;
+        border-left: 4px solid transparent;
+        cursor: move;
+    }
+
+    .draggable-item:hover {
+        background-color: #f8f9fa;
+        border-left-color: #007bff;
+        transform: translateX(2px);
+    }
+
+    .draggable-item.drag-over {
+        background-color: #e3f2fd !important;
+        border-left-color: #007bff !important;
+        transform: scale(1.02);
+    }
+
+    .draggable-item:active,
+    .draggable-item.dragging {
+        opacity: 0.7;
+    }
+
+    .fa-grip-vertical {
+        transition: color 0.2s;
+    }
+
+    .draggable-item:hover .fa-grip-vertical {
+        color: #007bff !important;
+    }
+
+    .btn-outline-secondary {
+        border-color: #dee2e6;
+    }
+
+    .btn-outline-secondary:hover {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .form-control-lg {
+        border-radius: 10px;
+    }
+
+    .list-group-item {
+        border-radius: 8px;
+        margin-bottom: 5px;
+        border: 1px solid #dee2e6;
+    }
+
+    #users-list {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    #users-list {
+        max-height: 400px;
+        /* increased height for desktop */
+        overflow-y: auto;
+    }
+
+    #users-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    #users-list::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+    }
+
+    #users-list::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+
+    /* Styles for the individual toggles */
+    .user-toggle {
+        margin-top: 0.125rem;
+        /* Align with text */
+    }
+
+    .user-toggle:checked+.form-check-label {
+        color: #007bff;
+        font-weight: 500;
+    }
+
+    .form-check-label {
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .draggable-item:hover .form-check-label {
+        color: #007bff;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-between align-items-center mb-4">
+        <div class="col-md-6">
+            <h2 class="mb-0 text-primary">My Expenses</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a href="{{ url_for('main.add_expense') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Add Expense
+            </a>
+        </div>
+    </div>
+
+    {% if expenses %}
+    <div class="card shadow-sm">
+        <div class="card-header bg-light border-0">
+            <h5 class="mb-0 text-muted">Expense List</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Receipt</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Total Amount</th>
+                            <th scope="col">Currency</th>
+                            <th scope="col">Expense Date</th>
+                            <th scope="col">Paid By</th>
+                            <th scope="col">Remark</th>
+                            <th scope="col">State</th>
+                            <th scope="col">Approver</th>
+                            <th scope="col">Approved DateTime</th>
+                            <th scope="col" class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr class="align-middle">
+                            <td>
+                                {% if expense.receipt %}
+                                <a href="{{ url_for('static', filename='uploads/' + expense.receipt) }}" 
+                                   target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye me-1"></i>View
+                                </a>
+                                {% else %}
+                                <span class="text-muted">No Receipt</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <strong>{{ expense.description }}</strong>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">{{ expense.category }}</span>
+                            </td>
+                            <td>
+                                <strong class="text-success">{{ expense.total_amount }} {{ expense.currency }}</strong>
+                            </td>
+                            <td>{{ expense.currency }}</td>
+                            <td>{{ expense.expense_date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ expense.paid_by.name }}</td>
+                            <td>
+                                {% if expense.remark %}
+                                <small class="text-muted d-block">{{ expense.remark }}</small>
+                                {% else %}
+                                <span class="text-muted">No remarks</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if expense.state == 'draft' %}
+                                <span class="badge bg-warning text-dark">Draft</span>
+                                {% elif expense.state == 'approved' %}
+                                <span class="badge bg-success">Approved</span>
+                                {% elif expense.state == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                                {% else %}
+                                <span class="badge bg-info">{{ expense.state }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if expense.approver %}
+                                <span class="fw-medium">{{ expense.approver.name }}</span>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if expense.approved_datetime %}
+                                <small class="text-muted">{{ expense.approved_datetime.strftime('%Y-%m-%d %H:%M') }}</small>
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if expense.state == 'draft' %}
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('main.edit_expense', expense_id=expense.id) }}" 
+                                       class="btn btn-sm btn-warning" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form action="{{ url_for('main.submit_expense', expense_id=expense.id) }}" 
+                                          method="post" style="display:inline;" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success" 
+                                                onclick="return confirm('Are you sure you want to submit this expense?')" 
+                                                title="Submit">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% else %}
+                                <span class="text-muted small">No actions</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <h4 class="text-muted">No expenses found</h4>
+        <p class="text-muted">Get started by adding your first expense.</p>
+        <a href="{{ url_for('main.add_expense') }}" class="btn btn-primary">Add Expense</a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .table-hover tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.05);
+    }
+    .card {
+        border-radius: 10px;
+        border: none;
+    }
+    .table-dark th {
+        border: none;
+        font-weight: 600;
+    }
+    .btn-group .btn {
+        border-radius: 4px !important;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+    }
+    .badge {
+        font-size: 0.75em;
+    }
+    .text-success {
+        font-family: 'Courier New', monospace;
+    }
+</style>
+
+<script>
+    // Add Font Awesome if not already included in base.html
+    if (!document.querySelector('link[href*="fontawesome"]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+        document.head.appendChild(link);
+    }
+
+    // Optional: Add a simple search filter for the table
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.createElement('input');
+        searchInput.type = 'text';
+        searchInput.placeholder = 'Search expenses...';
+        searchInput.className = 'form-control mb-3';
+        searchInput.style.maxWidth = '300px';
+        
+        const cardHeader = document.querySelector('.card-header');
+        if (cardHeader) {
+            cardHeader.appendChild(searchInput);
+        }
+
+        searchInput.addEventListener('keyup', function() {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        });
+    });
+</script>
+{% endblock %}
