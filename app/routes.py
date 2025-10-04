@@ -67,7 +67,7 @@ def admin_user_create():
 
     if form.validate_on_submit():
         # Create user with admin's country and currency
-        currency_code = 'USD'  # default currency, could be improved to map from country if needed
+        currency_code = current_user.currency if current_user.is_authenticated else 'USD'
 
         user = User(
             name=form.name.data,
@@ -466,7 +466,7 @@ def profile():
     # Populate countries
     countries_data = []
     try:
-        response = requests.get('https://restcountries.com/v3.1/all?fields=name')
+        response = requests.get('https://restcountries.com/v3.1/all?fields=name,currencies')
         if response.status_code == 200:
             countries_data = response.json()
     except Exception:
@@ -485,6 +485,18 @@ def profile():
     if form.validate_on_submit():
         current_user.name = form.name.data
         current_user.country = form.country.data
+
+        # Update currency based on selected country
+        selected_country = form.country.data
+        currency_code = ''
+        for country in countries_data:
+            if country['name']['common'] == selected_country:
+                if 'currencies' in country and country['currencies']:
+                    currency_code = list(country['currencies'].keys())[0]
+                break
+        if not currency_code:
+            currency_code = 'USD'
+        current_user.currency = currency_code
 
         if form.photo.data:
             filename = secure_filename(form.photo.data.filename)
