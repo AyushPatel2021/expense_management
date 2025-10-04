@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="text-center">
+        <h1 class="text-4xl font-extrabold text-gray-900">Welcome to your Dashboard, {{ current_user.username }}!</h1>
+        <p class="mt-4 text-lg text-gray-600">This is a protected area. Only logged-in users can see this.</p>
+    </div>
+{% endblock content %}
